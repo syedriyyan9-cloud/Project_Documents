@@ -1,0 +1,9 @@
+model_name,task,format,size_bytes,size_mb
+CustomModel_dengue,dengue,onnx,7451,0.007
+LightGBM_dengue,dengue,onnx,386265,0.368
+LogisticRegression_dengue,dengue,onnx,974,0.001
+MobileNetV3_malaria,malaria,tflite,16924404,16.14
+RandomForest_dengue,dengue,onnx,4543650,4.333
+ShuffleNetV2_malaria,malaria,tflite,5144996,4.907
+TwoLayerCNN_malaria,malaria,tflite,8471620,8.079
+XGBoost_dengue,dengue,onnx,162373,0.155

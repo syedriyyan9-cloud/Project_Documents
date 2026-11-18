@@ -24,7 +24,7 @@
 - [x] Dengue: 4 models trained, benchmarked
 - [x] Malaria: 3 classification models + YOLO workaround trained
 - [x] Feature importance analyzed (RF)
-- [ ] Model conversion to TFLite/ONNX
+- [x] Model conversion to TFLite/ONNX
 - [ ] Latency measurement on device
 - [ ] TOPSIS ranking
 - [ ] App integration
