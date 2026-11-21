@@ -1,0 +1,4 @@
+model_name,task,device,mean_ms,std_ms,runs,threads
+TwoLayerCNN,malaria,Redmi 9C,3,N/A,50,4
+MobileNetV3,malaria,Redmi 9C,32.301,N/A,50,4
+ShuffleNetV2,malaria,Redmi 9C,20.329,N/A,50,4

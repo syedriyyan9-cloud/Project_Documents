@@ -1,0 +1,6 @@
+model_name,mean_ms,std_ms,runs
+Custom_Shallow_NN_dengue,0.088,0.094,100
+LightGBM_dengue,0.151,0.215,100
+LogisticRegression_dengue,0.104,0.156,100
+RandomForest_dengue,0.167,0.458,100
+XGBoost_dengue,0.288,1.285,100

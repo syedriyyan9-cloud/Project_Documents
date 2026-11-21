@@ -25,7 +25,7 @@
 - [x] Malaria: 3 classification models + YOLO workaround trained
 - [x] Feature importance analyzed (RF)
 - [x] Model conversion to TFLite/ONNX
-- [ ] Latency measurement on device
-- [ ] TOPSIS ranking
+- [x] Latency measurement on device
+- [x] TOPSIS ranking
 - [ ] App integration
 - [ ] Deployment
