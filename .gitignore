@@ -1,3 +1,5 @@
 venv/
 01_datasets/
 Project/
+server/node_modules/
+server/.env
