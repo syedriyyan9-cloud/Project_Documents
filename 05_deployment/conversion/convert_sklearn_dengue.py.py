@@ -21,7 +21,7 @@ SKLEARN_MODELS = {
 
 # Features the model was trained on (Result + is_synthetic dropped)
 # Verify with: len(joblib.load('Custom_Shallow_NN_scaler.joblib').mean_)
-N_FEATURES = 18
+N_FEATURES = 13
 # ----------------------------
 
 

@@ -20,7 +20,7 @@ from imblearn.pipeline import Pipeline as ImbPipeline
 
 
 # ---------- CONFIG ----------
-DATASET_PATH = Path(__file__).resolve().parents[2] / 'Dengue-Training-7000.csv'
+DATASET_PATH = r"D:\FYP_Documents\01_datasets\processed\Dengue-Training-7000.csv"
 
 TARGET_COL = 'Result'
 RANDOM_STATE = 42
@@ -44,8 +44,8 @@ print("Original dataset shape:", df.shape)
 # is_synthetic identifies generated records.
 # It must not be included as a model feature.
 
-if 'is_synthetic' in df.columns:
-    df.drop(columns=['is_synthetic'], inplace=True)
+COLS_TO_DROP = ['Monocytes(%)', 'RDW-CV(%)', 'MPV(fl)', 'PDW(%)', 'PCT(%)', 'is_synthetic']
+df.drop(columns=[c for c in COLS_TO_DROP if c in df.columns], inplace=True)
 
 
 # ---------- REMOVE DUPLICATES ----------

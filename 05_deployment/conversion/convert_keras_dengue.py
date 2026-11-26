@@ -5,8 +5,8 @@ import joblib
 from pathlib import Path
 
 # ---------- CONFIG ----------
-MODEL_DIR  = Path(r"D:/FYP_Documents/Project/03_trained_models/dengue")
-OUTPUT_DIR = Path(r"D:/FYP_Documents/Project/05_deployment/converted_models")
+MODEL_DIR  = Path(r"D:/FYP_Documents/03_trained_models/dengue")
+OUTPUT_DIR = Path(r"D:/FYP_Documents/05_deployment/converted_models")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 KERAS_MODEL_FILE  = 'Custom_Shallow_NN_model.keras'
