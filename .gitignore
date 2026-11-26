@@ -1,5 +1,6 @@
 venv/
 01_datasets/
 Project/
-server/node_modules/
-server/.env
+06_app/server/node_modules/
+06_app/server/.env
+06_app/client/node_modules/
