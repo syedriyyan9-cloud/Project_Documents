@@ -110,10 +110,14 @@ function findFeatureValue(feature, extractedResults, rawText) {
 
   // Special case: Gender is not numeric, search raw text
   if (feature === "Gender") {
-    if (/\bfemale|f\b/i.test(rawText)) return 0;
-    if (/\bmale|m\b/i.test(rawText)) return 1;
-    const m = rawText.match(/(?:sex|gender)\s*[:：]?\s*([mf])\b/i);
-    if (m) return m[1].toUpperCase() === "M" ? 1 : 0;
+    // 1. Check for explicit labels first (e.g., "Gender: M" or "Sex: Female")
+    const m = rawText.match(/(?:sex|gender)\s*[:：]?\s*(female|male|f|m)\b/i);
+    if (m) return m[1].toLowerCase().startsWith("f") ? 0 : 1;
+
+    // 2. Fallback to standalone words (grouped properly with parentheses)
+    if (/\b(female|f)\b/i.test(rawText)) return 0;
+    if (/\b(male|m)\b/i.test(rawText)) return 1;
+
     return NaN;
   }
 
@@ -226,6 +230,9 @@ router.post("/predict/dengue", upload.single("report"), async (req, res) => {
     return res.json({
       model: ACTIVE_MODEL,
       extraction: {
+        latest_date_column_used: extracted.latestDateColumn,
+        date_columns: extracted.dateColumns,
+        raw_results: extracted.results,
         columns_detected: extracted.columns,
         result_column_used: extracted.resultColumn,
         raw_results: extracted.results,
