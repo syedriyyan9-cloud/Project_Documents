@@ -7,7 +7,7 @@
 - Results & TOPSIS: `04_results/`
 - Mobile conversion: `05_deployment/`
 - App source: `06_app/`
-- Report draft: `07_report/`
+- Documentation: `07_Documentation/`
 
 ## Model inventory
 | Task | Model | Framework | Version | Metric |
@@ -27,5 +27,5 @@
 - [x] Model conversion to TFLite/ONNX
 - [x] Latency measurement on device
 - [x] TOPSIS ranking
-- [ ] App integration
-- [ ] Deployment
+- [x] App integration
+- [x] Deployment (web app)

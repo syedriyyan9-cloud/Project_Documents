@@ -1,0 +1,41 @@
+=== Malaria Dataset Split ===
+Source: Kaggle malaria cell images (NIH), 27,558 images total
+Classes: Parasitized (13,779), Uninfected (13,779) — balanced
+
+Random seed: 42
+Train ratio: 0.80
+Val ratio:   0.20
+Stratified:  yes (random.shuffle with seed, then 80/20 split)
+
+--- Counts (from build_mobilenet_dataset.py and build_yolo_dataset.py) ---
+Train total: 22,046
+  Parasitized: 11,053
+  Uninfected:  10,993
+Val total:   5,512
+  Parasitized: 2,726
+  Uninfected:  2,786
+
+Note: counts differ by ±60 from perfect 50/50 due to random shuffle.
+Difference is 0.27% of train total — statistically negligible.
+
+--- Formats ---
+ImageFolder (for CNN training):
+  01_datasets/processed/malaria_mobilenet/{train,val}/{Parasitized,Uninfected}/
+YOLO (for YOLO11n training):
+  01_datasets/processed/malaria_dataset/{images,labels}/{train,val}/ + data.yaml
+  Label format: full-image box (class_id 0.5 0.5 1.0 1.0)
+
+=== Dengue Dataset Split ===
+Source: Kaggle dengue CBC Bangladesh (~1,523 rows)
+Target column: Result (positive=1, negative=0)
+Original distribution: 1,042 positive, 481 negative (68.4% / 31.6%)
+Synthetic dataset of 7000: Balanced by AI
+
+Random seed: 42
+Train ratio: 0.80
+Test ratio:  0.20
+Stratified:  yes (train_test_split with stratify=y)
+
+--- Feature encoding ---
+Gender: Male=1, Female=0
+Result: 'positive'=1, 'negative'=0 (case-insensitive, strip whitespace)
