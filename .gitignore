@@ -3,3 +3,5 @@ Project/
 06_app/server/node_modules/
 06_app/server/.env
 06_app/client/node_modules/
+01_datasets/malaria_final/
+01_datasets/

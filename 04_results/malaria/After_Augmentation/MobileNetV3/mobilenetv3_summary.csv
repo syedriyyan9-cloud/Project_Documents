@@ -1,0 +1,2 @@
+model,total_params,trainable_params,test_samples,test_accuracy,macro_precision,macro_recall,macro_f1,weighted_precision,weighted_recall,weighted_f1
+mobilenetv3,3119618,1717986,2756,0.9648040638606676,0.9648924453377705,0.9648040638606676,0.9648023909916493,0.9648924453377704,0.9648040638606676,0.9648023909916494
