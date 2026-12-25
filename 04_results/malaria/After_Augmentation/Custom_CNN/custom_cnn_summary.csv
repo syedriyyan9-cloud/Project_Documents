@@ -1,0 +1,2 @@
+model,total_params,test_accuracy,precision,recall,f1,auc,train_samples,val_samples,test_samples,epochs_total,batch_size,best_val_acc
+TwoLayerCNN_scratch,150850,0.9633526850507983,0.9590222861250899,0.9680696661828737,0.9635247381726255,0.9926683251846874,88179,2756,2756,30,32,0.969521044992743
