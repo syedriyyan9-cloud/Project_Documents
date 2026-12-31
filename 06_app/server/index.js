@@ -5,6 +5,7 @@ require("dotenv").config();
 const dengueRouter = require("./routes/dengue");
 const malariaRouter = require("./routes/malaria");
 const chatbotRouter = require("./routes/chatbot");
+const gradcamRouter = require("./routes/gradcam");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -18,6 +19,7 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api", dengueRouter);
 app.use("/api", malariaRouter);
+app.use("/api", gradcamRouter);
 app.use("/api", chatbotRouter);
 
 app.listen(PORT, () => {

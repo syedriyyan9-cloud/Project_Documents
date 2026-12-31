@@ -1,0 +1,2 @@
+model,total_params,test_accuracy,macro_precision,macro_recall,macro_f1,epochs,batch_size,imgsz
+yolov8n-cls,1440850,0.9771407837445574,0.9771832528841875,0.9771407837445574,0.9771402751177132,20,32,224

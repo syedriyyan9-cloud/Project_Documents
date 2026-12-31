@@ -251,16 +251,16 @@
 
 **References (IEEE format — key sources):**
 
-- Kaggle NIH Malaria Dataset. (n.d.). *Malaria Cell Images Dataset*.
-- Bangladesh Dengue CBC Dataset. (n.d.). *Dengue Training Data*.
-- Ultralytics. (2024). *YOLO11 Documentation*.
-- Google. (2024). *LiteRT (TensorFlow Lite) Benchmark Tool*.
-- ONNX Runtime. (2024). *ONNX Runtime Node.js API*.
-- Groq. (2026). *Groq API Documentation*.
-- scikit-learn developers. (2024). *scikit-learn User Guide*.
-- ONNX. (2024). *sklearn-onnx and onnxmltools Documentation*.
-- Expo. (2024). *EAS Build Documentation*.
-- React Navigation. (2024). *Bottom Tabs Navigator*.
+- Kaggle NIH Malaria Dataset. (n.d.). _Malaria Cell Images Dataset_.
+- Bangladesh Dengue CBC Dataset. (n.d.). _Dengue Training Data_.
+- Ultralytics. (2024). _YOLO11 Documentation_.
+- Google. (2024). _LiteRT (TensorFlow Lite) Benchmark Tool_.
+- ONNX Runtime. (2024). _ONNX Runtime Node.js API_.
+- Groq. (2026). _Groq API Documentation_.
+- scikit-learn developers. (2024). _scikit-learn User Guide_.
+- ONNX. (2024). _sklearn-onnx and onnxmltools Documentation_.
+- Expo. (2024). _EAS Build Documentation_.
+- React Navigation. (2024). _Bottom Tabs Navigator_.
 
 **Appendices:**
 

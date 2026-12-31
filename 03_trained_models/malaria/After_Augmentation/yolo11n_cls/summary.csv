@@ -1,0 +1,2 @@
+model,total_params,test_accuracy,macro_precision,macro_recall,macro_f1,epochs,batch_size,imgsz
+yolo11n-cls,1533666,0.9735123367198839,0.9735684501535031,0.9735123367198839,0.9735115520615285,20,32,224

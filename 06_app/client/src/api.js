@@ -18,3 +18,14 @@ export const predictMalaria = (file) => {
 };
 
 export const sendChat = (messages) => API.post("/chat", { messages });
+export const predictMalariaGradcam = (
+  file,
+  model = "shufflenetv2",
+  targetClass = 1,
+) => {
+  const form = new FormData();
+  form.append("image", file);
+  form.append("model", model);
+  form.append("target_class", String(targetClass));
+  return API.post("/gradcam/malaria", form);
+};
