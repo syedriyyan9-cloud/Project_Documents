@@ -30,7 +30,7 @@ router.post("/gradcam/malaria", upload.single("image"), async (req, res) => {
     const response = await axios.post(`${GRADCAM_URL}/gradcam`, form, {
       headers: form.getHeaders(),
       maxBodyLength: Infinity,
-      timeout: 60000, // cold start can be slow on Render free tier
+      timeout: 180000, // cold start can be slow on Render free tier
     });
 
     return res.json(response.data);

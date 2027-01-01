@@ -1,0 +1,244 @@
+FYP Project — Complete Brief (Consolidated Handoff)
+Purpose: This brief condenses three documents into one. It is meant to be given to another AI so that it understands the full project, what has been done, and what the user means when they give further prompts. Read top to bottom.
+
+1. Project Identity
+Title: AI-Powered Malaria & Dengue Screening Application (Web + Mobile, Online + Offline)
+
+Core idea: A screening aid for Pakistan/South Asia that (a) detects malaria from a blood smear image, (b) predicts dengue risk from CBC data (PDF/CSV), and (c) offers a medical-info chatbot. Web app runs online; mobile app is intended to run fully offline. Not a clinical diagnostic device.
+
+Two diseases, two modalities:
+
+Malaria → image classification (Parasitized / Uninfected)
+
+Dengue → tabular classification from CBC features (positive / negative)
+
+2. What Was Built (Original Handoff Document)
+Datasets:
+
+Malaria: Kaggle NIH cell images, 27,558 images, balanced, 2 classes.
+
+Dengue: Bangladesh CBC dataset (~7,000 rows after SMOTE), 13 features used (dropped 5 unavailable in real PDFs).
+
+Dengue models trained (5): RandomForest, XGBoost, LightGBM, LogisticRegression, Custom_Shallow_NN. TOPSIS ranked Custom_Shallow_NN #1 but LightGBM was deployed as a justified override (accuracy 0.903 vs 0.822). Latency measured on Redmi 9C via LiteRT benchmark.
+
+Malaria models trained (originally 3 + YOLO exploratory): TwoLayerCNN, ShuffleNetV2, MobileNetV3, plus YOLO11n on full-image boxes (degenerate metrics, excluded from TOPSIS). TOPSIS ranked TwoLayerCNN #1.
+
+Deployment:
+
+Web backend → Render (Express, ONNX Runtime for inference)
+
+Web frontend → Vercel (React)
+
+Mobile → EAS Build (React Native + Expo, TFLite + ONNX Runtime on-device)
+
+Chatbot → Groq API (openai/gpt-oss-20b)
+
+Key backend files: server/index.js, server/routes/dengue.js, server/routes/malaria.js, server/routes/chatbot.js, server/utils/pdfTableExtractor.js.
+
+Real-world PDF handling: pdfTableExtractor.js uses coordinate-based parsing (not regex) to handle single-result and multi-result CBC PDFs, picks the latest date column for multi-result reports.
+
+Documented limitations (original): 13-feature dengue model, malaria validated only on Kaggle distribution, YOLO metrics not comparable, Render cold starts, chatbot needs internet on web, mobile APK build remaining.
+
+3. What Was Added in the Second Documentation (Extended Training)
+This section documents the augmented malaria training pipeline that was run after the original handoff.
+
+Dataset preparation:
+
+Original 27,558 images split 80/10/10 with split-folders (seed=42).
+
+Augmentation applied only to training split — val and test remain original.
+
+Offline augmentation via Keras ImageDataGenerator (rotation 20°, shifts 0.1, flips, zoom 0.1, fill nearest). Each training image augmented N times; with AUG_PER_IMAGE = 3 the training set reached ~88,000 images.
+
+Final structure: malaria_final/{train,val,test}/{Parasitized,Uninfected}.
+
+Training philosophy (why different approaches):
+
+Large ImageNet backbone → freeze then fine-tune (MobileNetV3, ShuffleNetV2).
+
+Small lightweight model → direct fine-tuning (YOLOv11n-cls, YOLOv8n-cls).
+
+From scratch → no backbone to freeze; two-phase split used only for epoch-count and log consistency (TwoLayerCNN).
+
+Models and hyperparameters:
+
+Model	Framework	Input	Batch	Phase 1	Phase 2	LR (P1→P2)	Preprocessing
+MobileNetV3-Large	Keras	224	32	10 (head)	20 (last 30 layers)	1e-3 → 1e-5	mobilenet_v3.preprocess_input
+ShuffleNetV2 x1.0	PyTorch	224	32	10 (fc)	20 (stage4+conv5+fc)	1e-3 → 1e-4	ImageNet mean/std
+TwoLayerCNN	PyTorch	128	32	10	20	1e-3 → 1e-4	mean/std=0.5
+YOLOv11n-cls	Ultralytics	224	32	30 single phase	—	1e-3 AdamW	internal
+YOLOv8n-cls	Ultralytics	224	32	30 single phase	—	1e-3 AdamW	internal
+TwoLayerCNN adjustment: original fc1 at 224×224 had ~25.7M params (too slow for Colab). Added AdaptiveAvgPool2d((4,4)) and reduced input to 128×128 → total params dropped to ~28K, training fits in ~2h Colab.
+
+Common metric logging across all models:
+
+Per-epoch CSV: loss, accuracy, val_loss, val_accuracy, cpu_ram_gb, gpu_mem_mb, time_sec.
+
+Keras: MemoryUsageCallback + CSVLogger.
+
+PyTorch: fit_with_logging helper writes CSV + saves best checkpoint on val_acc improvement.
+
+YOLO: background thread samples nvidia-smi + psutil every 10s into colab_metrics.csv.
+
+Post-hoc test evaluation: confusion matrix + per-class classification report + one-row summary CSV.
+
+All artifacts saved to /content/drive/MyDrive/FYP_Colab_Output/ so they persist across Colab sessions.
+
+Problems encountered during training:
+
+ShuffleNetV2 unfreeze matched nothing → only 2,050 trainable params → training finished in 1 minute with no learning. Fixed with assert trainable_p2 > 100_000 and broader substring match.
+
+YOLO model.predict(test_dir) failed because Ultralytics does not recurse into class subfolders; fixed by iterating each class folder.
+
+Custom CNN 224×224 too slow; fixed with adaptive pooling + 128×128.
+
+Artifacts produced: per-model .pth/.pt/.h5 files, phase CSVs, confusion matrices, classification reports, summaries, Excel workbooks (custom CNN).
+
+4. What Was Added in the Third Documentation (Grad-CAM, Deployment, App Structure)
+Grad-CAM motivation: classification confidence alone is not enough for a screening aid; need to show where the model is looking.
+
+Architecture decision: Node.js cannot run PyTorch or pytorch-grad-cam, and ONNX does not support gradient backpropagation. So a separate Python FastAPI microservice (gradcam_service/) was added. Express forwards Grad-CAM requests to it over HTTP.
+
+text
+React → Express (/api/gradcam/malaria) → FastAPI (GRADCAM_URL/gradcam) → heatmap JSON
+Grad-CAM service details:
+
+main.py supports TwoLayerCNN (conv2), ShuffleNetV2 (conv5 whole block), YOLOv11n-cls and YOLOv8n-cls (base.model.model[-2]).
+
+Preprocessing must match training per model.
+
+Returns heatmap_base64 (JPEG overlay), bounding_boxes (contours > 0.5 activation), image_size.
+
+YOLO wrapped in YOLOClsWrapper returning logits, requires_grad=True, torch.enable_grad() context.
+
+MobileNetV3 excluded — its .pth is actually ONNX weights renamed (keys initializers.onnx_initializer_*), cannot load into torchvision architecture.
+
+Backend integration: new server/routes/gradcam.js forwarding via axios + form-data to GRADCAM_URL; server/index.js mounted it; added axios and form-data to package.json.
+
+Frontend integration: client/src/api.js got predictMalariaGradcam; MalariaUpload.jsx got model dropdown + "View Grad-CAM" button + heatmap <img> display.
+
+Deployment on Render:
+
+Two separate Web Services: Express (Node) and Grad-CAM (Python, start command uvicorn main:app --host 0.0.0.0 --port $PORT).
+
+Env var GRADCAM_URL on Express points to the Python service URL.
+
+Frontend unchanged (Vercel → Express Render URL).
+
+Free tier caveats: 512MB RAM is tight for PyTorch; cold start 30–60s (timeout set to 60000 in gradcam.js); CPU-only PyTorch should be pinned; ultralytics must be in requirements.txt or YOLO Grad-CAM fails at runtime.
+
+Problems encountered in Grad-CAM:
+
+YOLO does not require grad → fixed with requires_grad=True + enable_grad + logits return.
+
+ShuffleNetV2 heatmap poor → target layer conv5[0] too early; switched to entire conv5.
+
+MobileNetV3 Grad-CAM unavailable → ONNX weights in .pth file; excluded from dropdown, documented as limitation.
+
+No module named 'ultralytics' on Render → add to requirements.txt.
+
+Grad-CAM heatmaps are inherently coarse (low spatial resolution of target layers) — documented as a limitation for fine-grained medical targets.
+
+Current app structure:
+
+text
+D:\FYP_Documents\06_app\
+├── client/ (React, Vercel)
+│   └── src/{api.js, App.js, components/{DengueUpload, MalariaUpload, Chatbot}.jsx}
+├── server/ (Express, Render)
+│   ├── index.js
+│   ├── models/*.onnx
+│   └── routes/{dengue, malaria, gradcam, chatbot}.js
+└── gradcam_service/ (FastAPI, Render)
+    ├── main.py
+    ├── requirements.txt
+    └── models/{twolayercnn, shufflenetv2, mobilenetv3, yolo11n_cls, yolo8n_cls}/
+Local dev startup:
+
+gradcam_service/: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+server/: npm run dev (port 5000)
+
+client/: npm start
+
+5. Current State — What Works and What Doesn't
+Works:
+
+All 5 malaria models trained on 88k augmented dataset, weights saved to Drive.
+
+Dengue 5-model pipeline + TOPSIS + LightGBM deployment (from original handoff).
+
+Web app deployed: React on Vercel, Express on Render, FastAPI Grad-CAM service on Render.
+
+Grad-CAM works for TwoLayerCNN, ShuffleNetV2, YOLOv11n-cls, YOLOv8n-cls.
+
+Prediction (ONNX) works for TwoLayerCNN, ShuffleNetV2, MobileNetV3.
+
+Chatbot works via Groq API.
+
+Mobile app built via EAS, on-device inference partially wired (from original handoff).
+
+Does not work / known limitations:
+
+MobileNetV3 Grad-CAM unavailable (weight format mismatch).
+
+Grad-CAM heatmaps coarse for fine-grained parasite localization.
+
+Render free tier 512MB may OOM with all models loaded.
+
+Cold starts on Render free tier.
+
+Mobile standalone offline APK build still pending.
+
+YOLO metrics are degenerate (full-image boxes from original handoff; classification YOLO models now trained properly but not yet integrated into TOPSIS).
+
+6. How to Interpret Future Prompts From the User
+The user works in this order and uses these terms:
+
+"the app" → D:\FYP_Documents\06_app\ (client + server + gradcam_service).
+
+"the models" → trained weights in Google Drive FYP_Colab_Output/ or copied to gradcam_service/models/.
+
+"the dataset" → malaria_final/ (88k augmented train, original val/test) or malaria_yolo/ (same, renamed for YOLO).
+
+"the documentation" → the three documents consolidated here; new sections are appended as Section 9, 10, etc.
+
+"gradcam" → the FastAPI service; changes go in gradcam_service/main.py and/or server/routes/gradcam.js.
+
+"deploy" → Render for Express + FastAPI, Vercel for React.
+
+"mobile" → the React Native + Expo app from the original handoff (currently deprioritized — user said "ignore the mobile one for now").
+
+"next model" → usually means a new malaria classifier to train on malaria_final following the same logging contract (per-epoch CSV with CPU/GPU memory, confusion matrix, classification report, summary).
+
+Standing conventions the user expects:
+
+Code comments in English.
+
+All training scripts log per-epoch CPU/GPU memory + loss/accuracy to CSV.
+
+Best model saved on val_acc improvement.
+
+Post-hoc test evaluation: confusion matrix + per-class precision/recall/F1.
+
+Artifacts go to Drive (FYP_Colab_Output/) for Colab work; gradcam_service/models/ for Grad-CAM.
+
+One-line answers when the user asks "answer in 1 line."
+
+When the user asks for "cells," they mean Colab notebook cells, numbered sequentially with a short explanation of what each does.
+
+7. Open Threads (As of This Brief)
+MobileNetV3 Grad-CAM — either retrain in PyTorch or accept exclusion.
+
+Grad-CAM quality — could try GradCAM++/LayerCAM/EigenCAM or different target layers; not yet attempted.
+
+Render memory — if OOM occurs, reduce models in gradcam_service/models/ or switch to Hugging Face Spaces (16GB RAM free).
+
+YOLO in TOPSIS — the two YOLO classification models were trained but not yet folded into the TOPSIS ranking / final model comparison table.
+
+Mobile app — offline APK build still pending per original handoff.
+
+SuperLightNet — user asked about it; determined it is a 3D brain-tumor segmentation model, not suitable for malaria 2D classification, and no ready-made classification weights exist. Parked.
+
+End of consolidated brief. Another AI reading this should understand: the project is a full ML-to-deployment pipeline for malaria (image) and dengue (tabular), with a working web app, a Grad-CAM explainability microservice, and a mobile app in late-stage development. All model training, augmentation, deployment, and Grad-CAM decisions are documented with justifications and real measurements. The user's next prompts will most likely be about improving Grad-CAM quality, integrating YOLO into the comparison, fixing Render memory issues, or finishing the mobile offline build.
+
